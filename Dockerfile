@@ -3,10 +3,15 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -o /vitalsvg .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /vitalsvg .
+RUN mkdir /data
 
-FROM alpine:3.21
-RUN apk add --no-cache ca-certificates
-COPY --from=builder /vitalsvg /usr/local/bin/vitalsvg
-EXPOSE 8080
-ENTRYPOINT ["vitalsvg"]
+FROM scratch
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=builder /vitalsvg /vitalsvg
+COPY --from=builder --chown=65532:65532 /data /data
+USER 65532:65532
+ENV VITALSVG_PORT=9100 VITALSVG_DATA_DIR=/data
+EXPOSE 9100
+VOLUME /data
+ENTRYPOINT ["/vitalsvg"]
