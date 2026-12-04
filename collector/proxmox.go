@@ -44,8 +44,8 @@ func (p *Proxmox) Collect() ([]Metric, error) {
 	var metrics []Metric
 
 	for _, r := range resources {
-		// Only VMs and LXC containers
-		if r.Type != "qemu" && r.Type != "lxc" {
+		// VMs are skipped: their workload is the podman containers inside, and the host cannot see guest RAM
+		if r.Type != "lxc" {
 			continue
 		}
 
@@ -61,12 +61,17 @@ func (p *Proxmox) Collect() ([]Metric, error) {
 		}
 		metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "status", Value: statusVal, Time: now})
 
+		// The host cannot see inside a VM: its guest page cache counts as used
+		reportRAM := r.Type == "lxc"
+
 		// Offline resources get zero metrics
 		if r.Status != "running" {
 			metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "cpu", Value: 0, Time: now})
-			metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram", Value: 0, Time: now})
-			metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram_used", Value: 0, Time: now})
-			metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram_limit", Value: float64(r.MaxMem), Time: now})
+			if reportRAM {
+				metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram", Value: 0, Time: now})
+				metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram_used", Value: 0, Time: now})
+				metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram_limit", Value: float64(r.MaxMem), Time: now})
+			}
 			metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "uptime", Value: 0, Time: now})
 			continue
 		}
@@ -78,14 +83,15 @@ func (p *Proxmox) Collect() ([]Metric, error) {
 		}
 		metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "cpu", Value: cpuPct, Time: now})
 
-		// RAM percentage
-		ramPct := 0.0
-		if r.MaxMem > 0 {
-			ramPct = (float64(r.Mem) / float64(r.MaxMem)) * 100
+		if reportRAM {
+			ramPct := 0.0
+			if r.MaxMem > 0 {
+				ramPct = (float64(r.Mem) / float64(r.MaxMem)) * 100
+			}
+			metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram", Value: ramPct, Time: now})
+			metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram_used", Value: float64(r.Mem), Time: now})
+			metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram_limit", Value: float64(r.MaxMem), Time: now})
 		}
-		metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram", Value: ramPct, Time: now})
-		metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram_used", Value: float64(r.Mem), Time: now})
-		metrics = append(metrics, Metric{Source: "proxmox", Name: name, Kind: "ram_limit", Value: float64(r.MaxMem), Time: now})
 
 		// Uptime
 		if r.Uptime > 0 {
