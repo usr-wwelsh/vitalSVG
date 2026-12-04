@@ -71,8 +71,12 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #3fb950;
+      background: #8b949e;
     }
+
+    .source-group h2 .dot-podman,
+    .source-group h2 .dot-docker { background: #58a6ff; }
+    .source-group h2 .dot-proxmox { background: #a371f7; }
 
     .resource-card {
       background: #161b22;
@@ -431,6 +435,10 @@
       copyText(btn, kind === 'md' ? `[![${label}](${url})](${REPO})` : url);
     }
 
+    const SOURCE_LABELS = { podman: 'podman', docker: 'docker', proxmox: 'lxc' };
+    const SOURCE_ORDER = ['podman', 'docker', 'proxmox'];
+    const sourceRank = (s) => { const i = SOURCE_ORDER.indexOf(s); return i < 0 ? SOURCE_ORDER.length : i; };
+
     async function loadResources() {
       const statusEl = document.getElementById('status');
       const contentEl = document.getElementById('content');
@@ -483,10 +491,10 @@
               <div class="theme-hint">Pick a theme, or add custom colors: <code>?bg=0d1117&amp;text=c9d1d9</code> — see the README.</div>
             </div>`;
         }
-        for (const [source, names] of Object.entries(groups)) {
+        for (const [source, names] of Object.entries(groups).sort(([a], [b]) => sourceRank(a) - sourceRank(b) || a.localeCompare(b))) {
           html += `
             <div class="source-group">
-              <h2><span class="dot"></span>${esc(source)}</h2>
+              <h2><span class="dot dot-${esc(source)}"></span>${esc(SOURCE_LABELS[source] || source)}</h2>
               <div class="master-badge-section" data-base="${esc(`${BASE}/badge/${source}/master.svg`)}" data-label="${esc(`${source} overview`)}">
                 <div class="badge-header">
                   <h3>Overview</h3>

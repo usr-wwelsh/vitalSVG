@@ -122,9 +122,9 @@ func main() {
 	var collectors []collector.Collector
 
 	if cfg.Docker.Enabled {
-		dc := collector.NewDocker(cfg.Docker.Socket)
+		dc := collector.NewDocker(cfg.Docker.Socket, cfg.Docker.Source)
 		collectors = append(collectors, dc)
-		slog.Info("docker collector enabled", "socket", cfg.Docker.Socket)
+		slog.Info("container collector enabled", "source", cfg.Docker.Source, "socket", cfg.Docker.Socket)
 	}
 
 	if cfg.Proxmox.Enabled {

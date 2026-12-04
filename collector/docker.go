@@ -12,10 +12,11 @@ import (
 
 type Docker struct {
 	socket string
+	source string
 	client *http.Client
 }
 
-func NewDocker(socket string) *Docker {
+func NewDocker(socket, source string) *Docker {
 	transport := &http.Transport{
 		DialContext: func(_ context.Context, _, _ string) (net.Conn, error) {
 			return net.Dial("unix", socket)
@@ -23,6 +24,7 @@ func NewDocker(socket string) *Docker {
 	}
 	return &Docker{
 		socket: socket,
+		source: source,
 		client: &http.Client{
 			Transport: transport,
 			Timeout:   10 * time.Second,
@@ -30,7 +32,7 @@ func NewDocker(socket string) *Docker {
 	}
 }
 
-func (d *Docker) Name() string { return "docker" }
+func (d *Docker) Name() string { return d.source }
 
 func (d *Docker) Collect() ([]Metric, error) {
 	containers, err := d.listContainers()
@@ -53,15 +55,15 @@ func (d *Docker) Collect() ([]Metric, error) {
 				statusVal = 2.0
 			}
 		}
-		metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "status", Value: statusVal, Time: now})
+		metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "status", Value: statusVal, Time: now})
 
 		// Offline containers get zero metrics
 		if c.State != "running" {
-			metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "cpu", Value: 0, Time: now})
-			metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "ram", Value: 0, Time: now})
-			metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "ram_used", Value: 0, Time: now})
-			metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "ram_limit", Value: 0, Time: now})
-			metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "uptime", Value: 0, Time: now})
+			metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "cpu", Value: 0, Time: now})
+			metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "ram", Value: 0, Time: now})
+			metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "ram_used", Value: 0, Time: now})
+			metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "ram_limit", Value: 0, Time: now})
+			metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "uptime", Value: 0, Time: now})
 			continue
 		}
 
@@ -72,7 +74,7 @@ func (d *Docker) Collect() ([]Metric, error) {
 
 		// CPU percentage
 		cpuPct := calculateCPUPercent(stats)
-		metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "cpu", Value: cpuPct, Time: now})
+		metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "cpu", Value: cpuPct, Time: now})
 
 		// RAM percentage and usage bytes
 		ramPct := 0.0
@@ -83,14 +85,14 @@ func (d *Docker) Collect() ([]Metric, error) {
 		if stats.MemoryStats.Limit > 0 {
 			ramPct = (ramUsed / float64(stats.MemoryStats.Limit)) * 100
 		}
-		metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "ram", Value: ramPct, Time: now})
-		metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "ram_used", Value: ramUsed, Time: now})
-		metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "ram_limit", Value: float64(stats.MemoryStats.Limit), Time: now})
+		metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "ram", Value: ramPct, Time: now})
+		metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "ram_used", Value: ramUsed, Time: now})
+		metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "ram_limit", Value: float64(stats.MemoryStats.Limit), Time: now})
 
 		// Uptime (seconds since container started)
 		if !c.Created.Time.IsZero() {
 			uptime := now.Sub(c.Created.Time).Seconds()
-			metrics = append(metrics, Metric{Source: "docker", Name: name, Kind: "uptime", Value: uptime, Time: now})
+			metrics = append(metrics, Metric{Source: d.source, Name: name, Kind: "uptime", Value: uptime, Time: now})
 		}
 	}
 

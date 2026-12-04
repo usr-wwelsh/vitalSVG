@@ -51,8 +51,8 @@ func (s *Server) handleBadge(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("name")
 	badgeType := strings.TrimSuffix(r.PathValue("badgeType"), ".svg")
 
-	if source != "docker" && source != "proxmox" {
-		http.Error(w, "source must be docker or proxmox", http.StatusBadRequest)
+	if source != "docker" && source != "podman" && source != "proxmox" {
+		http.Error(w, "source must be docker, podman or proxmox", http.StatusBadRequest)
 		return
 	}
 

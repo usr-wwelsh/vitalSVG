@@ -16,6 +16,7 @@ type Config struct {
 	Docker struct {
 		Enabled bool   `yaml:"enabled"`
 		Socket  string `yaml:"socket"`
+		Source  string `yaml:"source"`
 	} `yaml:"docker"`
 
 	Proxmox struct {
@@ -34,6 +35,7 @@ func DefaultConfig() Config {
 	cfg.DataDir = "./data"
 	cfg.Docker.Enabled = true
 	cfg.Docker.Socket = "/var/run/docker.sock"
+	cfg.Docker.Source = "docker"
 	return cfg
 }
 
@@ -52,6 +54,7 @@ func LoadConfig(path string) (Config, error) {
 	if err := yaml.Unmarshal(data, &cfg); err != nil {
 		return cfg, err
 	}
+	cfg.Docker.Source = dockerSource(cfg.Docker.Source)
 
 	applyEnv(&cfg)
 	return cfg, nil
@@ -74,6 +77,9 @@ func applyEnv(cfg *Config) {
 	if v := os.Getenv("VITALSVG_DOCKER_SOCKET"); v != "" {
 		cfg.Docker.Socket = v
 	}
+	if v := os.Getenv("VITALSVG_DOCKER_SOURCE"); v != "" {
+		cfg.Docker.Source = dockerSource(v)
+	}
 	if v := os.Getenv("VITALSVG_DOCKER_ENABLED"); v != "" {
 		cfg.Docker.Enabled = v == "true" || v == "1"
 	}
@@ -90,4 +96,11 @@ func applyEnv(cfg *Config) {
 	if v := os.Getenv("VITALSVG_PROXMOX_SKIP_TLS"); v != "" {
 		cfg.Proxmox.SkipTLSVerify = v == "true" || v == "1"
 	}
+}
+
+func dockerSource(v string) string {
+	if v == "podman" {
+		return v
+	}
+	return "docker"
 }
