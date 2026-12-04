@@ -46,7 +46,8 @@ Copy `config.yaml.example` to `config.yaml`, or use environment variables:
 |---|---|---|
 | `VITALSVG_PORT` | `8080` | Server port |
 | `VITALSVG_POLL_INTERVAL` | `30s` | How often to poll sources |
-| `VITALSVG_DOCKER_SOCKET` | `/var/run/docker.sock` | Docker socket path |
+| `VITALSVG_DOCKER_SOCKET` | `/var/run/docker.sock` | Docker (or Podman) API socket path |
+| `VITALSVG_DOCKER_SOURCE` | `docker` | Label for the container source: `docker` or `podman` |
 | `VITALSVG_PROXMOX_HOST` | — | Proxmox host:port (enables Proxmox) |
 | `VITALSVG_PROXMOX_TOKEN_ID` | — | API token ID (`user@realm!name`) |
 | `VITALSVG_PROXMOX_TOKEN_SECRET` | — | API token secret |
@@ -63,7 +64,7 @@ GET /badge/{source}/{name}/sparkline.svg?metric=cpu
 GET /badge/{source}/{name}/sparkline.svg?metric=ram
 ```
 
-`source` is `docker` or `proxmox`. `name` is the container/VM name.
+`source` is `docker`, `podman` or `proxmox` (LXC only; VMs are ignored). `name` is the container name.
 
 ### Master overview
 
@@ -72,7 +73,7 @@ GET /badge/master.svg          # all sources
 GET /badge/{source}/master.svg # one source
 ```
 
-A single SVG with every resource: status, uptime, CPU and RAM (with inline sparklines).
+A single SVG with every resource: status, uptime, CPU and RAM (with inline sparklines), grouped by source with a colored header band. Add `?group=false` for a flat list.
 
 ### Theming
 
