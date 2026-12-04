@@ -30,11 +30,18 @@
 
   <!-- rows -->
   {{range $i, $row := .Rows}}
-  {{$y := (add 48 (mul $i 28))}}
+  {{$y := $row.Y}}
+  {{if $row.Header}}
+  <rect y="{{$y}}" width="{{$.Width}}" height="{{$row.H}}" fill="{{$.Theme.Header}}"/>
+  <rect y="{{$y}}" width="3" height="{{$row.H}}" fill="{{$row.Accent}}"/>
+  <circle cx="14" cy="{{add $y 10}}" r="3" fill="{{$row.Accent}}"/>
+  <text x="22" y="{{add $y 14}}" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="8.5" font-weight="bold" fill="{{$row.Accent}}">{{$row.Label}} · {{$row.Count}}</text>
+  {{else}}
   {{$textY := (add $y 18)}}
 
-  {{if even $i}}<rect y="{{$y}}" width="{{$.Width}}" height="28" fill="{{$.Theme.Bg}}"/>{{else}}<rect y="{{$y}}" width="{{$.Width}}" height="28" fill="{{$.Theme.RowAlt}}"/>{{end}}
-  {{if not (last $i (len $.Rows))}}<line x1="8" y1="{{add $y 28}}" x2="{{add $.Width -8}}" y2="{{add $y 28}}" stroke="{{$.Theme.Border}}" stroke-width="0.5"/>{{end}}
+  {{if $row.Alt}}<rect y="{{$y}}" width="{{$.Width}}" height="28" fill="{{$.Theme.RowAlt}}"/>{{else}}<rect y="{{$y}}" width="{{$.Width}}" height="28" fill="{{$.Theme.Bg}}"/>{{end}}
+  {{if $row.Accent}}<rect y="{{$y}}" width="3" height="28" fill="{{$row.Accent}}"/>{{end}}
+  {{if not $row.Last}}<line x1="8" y1="{{add $y 28}}" x2="{{add $.Width -8}}" y2="{{add $y 28}}" stroke="{{$.Theme.Border}}" stroke-width="0.5"/>{{end}}
 
   <!-- name -->
   <text x="10" y="{{$textY}}" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10" fill="{{$.Theme.Text}}" font-weight="600">{{$row.Name}}</text>
@@ -64,5 +71,6 @@
   <polyline fill="{{$row.RAMColor}}" fill-opacity=".15" stroke="none" points="{{$row.RAMArea}}"/>
   {{end}}
 
+  {{end}}
   {{end}}
 </svg>

@@ -6,6 +6,7 @@ import (
 	"io"
 	"math"
 	"net/url"
+	"sort"
 	"strings"
 	"text/template"
 )
@@ -244,6 +245,19 @@ type MasterRow struct {
 	RAMColor   string
 	RAMPoints  string
 	RAMArea    string
+
+	Source    string
+	CPUSeries []DataPoint
+	RAMSeries []DataPoint
+
+	Header bool
+	Label  string
+	Count  int
+	Accent string
+	Y      int
+	H      int
+	Alt    bool
+	Last   bool
 }
 
 // Theme holds the chrome colors for the master badge.
@@ -376,7 +390,7 @@ func buildMiniSparkline(points []DataPoint, x0, y0, w, h float64) (line, area st
 func NewMasterRow(name string, status int, uptime, cpuPct, ramPct, ramUsed, ramLimit float64, cpuSeries, ramSeries []DataPoint) MasterRow {
 	// Budget is conservative: names render bold and often fall back to DejaVu
 	// Sans (wider than Verdana), so estimateTextWidth undershoots actual width.
-	row := MasterRow{Name: truncateName(name, 90)}
+	row := MasterRow{Name: truncateName(name, 90), CPUSeries: cpuSeries, RAMSeries: ramSeries}
 
 	// Status
 	switch status {
@@ -422,9 +436,109 @@ func NewMasterRow(name string, status int, uptime, cpuPct, ramPct, ramUsed, ramL
 	return row
 }
 
+const masterGroupH = 20
+
+var groupAccent = map[string]string{
+	"podman":  "#58a6ff",
+	"docker":  "#58a6ff",
+	"proxmox": "#a371f7",
+}
+
+var groupLabel = map[string]string{
+	"podman":  "PODMAN",
+	"docker":  "DOCKER",
+	"proxmox": "LXC",
+}
+
+var groupOrder = []string{"podman", "docker", "proxmox"}
+
+const fallbackAccent = "#8b949e"
+
+func groupRank(source string) int {
+	for i, s := range groupOrder {
+		if s == source {
+			return i
+		}
+	}
+	return len(groupOrder)
+}
+
+func labelFor(source string) string {
+	if l, ok := groupLabel[source]; ok {
+		return l
+	}
+	return strings.ToUpper(source)
+}
+
+func accentFor(source string) string {
+	if a, ok := groupAccent[source]; ok {
+		return a
+	}
+	return fallbackAccent
+}
+
+func groupRows(rows []MasterRow) []MasterRow {
+	sorted := append([]MasterRow(nil), rows...)
+	sort.SliceStable(sorted, func(i, j int) bool {
+		ri, rj := groupRank(sorted[i].Source), groupRank(sorted[j].Source)
+		if ri != rj {
+			return ri < rj
+		}
+		if sorted[i].Source != sorted[j].Source {
+			return sorted[i].Source < sorted[j].Source
+		}
+		return sorted[i].Name < sorted[j].Name
+	})
+
+	var out []MasterRow
+	for i := 0; i < len(sorted); {
+		j := i
+		for j < len(sorted) && sorted[j].Source == sorted[i].Source {
+			j++
+		}
+		src := sorted[i].Source
+		out = append(out, MasterRow{Header: true, Label: labelFor(src), Count: j - i, Accent: accentFor(src), Source: src})
+		for _, r := range sorted[i:j] {
+			r.Accent = accentFor(src)
+			out = append(out, r)
+		}
+		i = j
+	}
+	return out
+}
+
+func layoutRows(rows []MasterRow) (int, []MasterRow) {
+	y := masterHeaderH
+	alt := 0
+	lastOfGroup := func(i int) bool { return i == len(rows)-1 || rows[i+1].Header }
+	for i := range rows {
+		r := &rows[i]
+		r.Y = y
+		if r.Header {
+			r.H = masterGroupH
+			alt = 0
+		} else {
+			r.H = masterRowH
+			r.Alt = alt%2 == 1
+			alt++
+			r.Last = lastOfGroup(i)
+			chartY := float64(y) + 7
+			r.CPUPoints, r.CPUArea = buildMiniSparkline(r.CPUSeries, 296, chartY, masterChartW, masterChartH)
+			r.RAMPoints, r.RAMArea = buildMiniSparkline(r.RAMSeries, 452, chartY, masterChartW, masterChartH)
+		}
+		y += r.H
+	}
+	return y + masterPadBot, rows
+}
+
 // RenderMaster writes the master overview badge SVG to w.
-func RenderMaster(w io.Writer, title, source string, theme Theme, rows []MasterRow) error {
-	height := masterHeaderH + len(rows)*masterRowH + masterPadBot
+func RenderMaster(w io.Writer, title, source string, theme Theme, rows []MasterRow, grouped bool) error {
+	if grouped {
+		rows = groupRows(rows)
+	} else {
+		rows = append([]MasterRow(nil), rows...)
+	}
+	height, rows := layoutRows(rows)
 
 	data := MasterData{
 		Title:  title,
@@ -436,18 +550,6 @@ func RenderMaster(w io.Writer, title, source string, theme Theme, rows []MasterR
 	}
 
 	return templates.ExecuteTemplate(w, "master.svg.tmpl", data)
-}
-
-// BuildMasterRowSparklines fills in the sparkline points for a row at the given index.
-func BuildMasterRowSparklines(row *MasterRow, index int, cpuSeries, ramSeries []DataPoint) {
-	rowY := float64(masterHeaderH + index*masterRowH)
-	chartY := rowY + 7
-
-	// CPU sparkline at x=296 (after cpu % text)
-	row.CPUPoints, row.CPUArea = buildMiniSparkline(cpuSeries, 296, chartY, masterChartW, masterChartH)
-
-	// RAM sparkline at x=452 (after ram value text)
-	row.RAMPoints, row.RAMArea = buildMiniSparkline(ramSeries, 452, chartY, masterChartW, masterChartH)
 }
 
 // RenderUnknown writes a gray "unknown" badge SVG to w.

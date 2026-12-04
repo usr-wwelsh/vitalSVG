@@ -190,7 +190,7 @@ func (s *Server) handleMasterBadge(w http.ResponseWriter, r *http.Request) {
 	ramSeriesAll, _ := s.store.QuerySeriesAll("ram")
 
 	var rows []badge.MasterRow
-	for i, res := range resources {
+	for _, res := range resources {
 		// Latest metrics
 		statusVal := 0
 		if m, _ := s.store.QueryLatest(res.Source, res.Name, "status"); m != nil {
@@ -220,9 +220,6 @@ func (s *Server) handleMasterBadge(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		row := badge.NewMasterRow(res.Name, statusVal, uptime, cpuPct, ramPct, ramUsed, ramLimit, nil, nil)
-
-		// Sparkline series
 		key := res.Source + "/" + res.Name
 		var cpuPoints, ramPoints []badge.DataPoint
 		for _, m := range cpuSeriesAll[key] {
@@ -231,7 +228,8 @@ func (s *Server) handleMasterBadge(w http.ResponseWriter, r *http.Request) {
 		for _, m := range ramSeriesAll[key] {
 			ramPoints = append(ramPoints, badge.DataPoint{Value: m.Value, Time: m.Ts})
 		}
-		badge.BuildMasterRowSparklines(&row, i, cpuPoints, ramPoints)
+		row := badge.NewMasterRow(res.Name, statusVal, uptime, cpuPct, ramPct, ramUsed, ramLimit, cpuPoints, ramPoints)
+		row.Source = res.Source
 
 		rows = append(rows, row)
 	}
@@ -251,7 +249,7 @@ func (s *Server) handleMasterBadge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	badge.RenderMaster(w, title, displaySource, badge.ParseTheme(r.URL.Query()), rows)
+	badge.RenderMaster(w, title, displaySource, badge.ParseTheme(r.URL.Query()), rows, r.URL.Query().Get("group") != "false")
 }
 
 func (s *Server) handleListResources(w http.ResponseWriter, r *http.Request) {
