@@ -100,6 +100,7 @@ func selfUpdate() {
 }
 
 func main() {
+	slog.SetDefault(slog.New(newSplitHandler(os.Stdout, os.Stderr)))
 	if len(os.Args) == 2 && os.Args[1] == "--update" {
 		selfUpdate()
 		return
