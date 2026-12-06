@@ -109,7 +109,7 @@ type proxmoxResponse struct {
 }
 
 type proxmoxResource struct {
-	Type   string  `json:"type"`   // "qemu", "lxc", "storage", "node"
+	Type   string  `json:"type"` // "qemu", "lxc", "storage", "node"
 	Name   string  `json:"name"`
 	VMID   int     `json:"vmid"`
 	Status string  `json:"status"` // "running", "stopped"

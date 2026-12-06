@@ -96,8 +96,8 @@ func newStatusData(label, value, color string) StatusData {
 		LabelWidth: lw,
 		ValueWidth: vw,
 		TotalWidth: lw + vw,
-		LabelX:     lw * 5,        // center of label, scaled 10x
-		ValueX:     lw*10 + vw*5,  // center of value section, scaled 10x
+		LabelX:     lw * 5,       // center of label, scaled 10x
+		ValueX:     lw*10 + vw*5, // center of value section, scaled 10x
 	}
 }
 
@@ -233,18 +233,18 @@ func RenderSparkline(w io.Writer, label string, points []DataPoint) error {
 
 // MasterRow holds data for one container row in the master badge.
 type MasterRow struct {
-	Name       string
-	Status     string
+	Name        string
+	Status      string
 	StatusColor string
-	Uptime     string
-	CPUPct     string
-	CPUColor   string
-	CPUPoints  string
-	CPUArea    string
-	RAMPct     string
-	RAMColor   string
-	RAMPoints  string
-	RAMArea    string
+	Uptime      string
+	CPUPct      string
+	CPUColor    string
+	CPUPoints   string
+	CPUArea     string
+	RAMPct      string
+	RAMColor    string
+	RAMPoints   string
+	RAMArea     string
 
 	Source    string
 	CPUSeries []DataPoint
@@ -342,12 +342,12 @@ type MasterData struct {
 }
 
 const (
-	masterWidth    = 540
-	masterRowH     = 28
-	masterHeaderH  = 48 // 28px title + 20px column headers
-	masterPadBot   = 6
-	masterChartW   = 80.0
-	masterChartH   = 14.0
+	masterWidth   = 540
+	masterRowH    = 28
+	masterHeaderH = 48 // 28px title + 20px column headers
+	masterPadBot  = 6
+	masterChartW  = 80.0
+	masterChartH  = 14.0
 )
 
 // buildMiniSparkline generates SVG polyline points for a mini inline sparkline.
