@@ -86,7 +86,11 @@ func (s *Server) handleBadge(w http.ResponseWriter, r *http.Request) {
 		for _, p := range points {
 			bp = append(bp, badge.DataPoint{Value: p.Value, Time: p.Ts})
 		}
-		badge.RenderSparkline(w, label+" "+metric, bp)
+		render := badge.RenderSparkline
+		if s.isOffline(source, name) {
+			render = badge.RenderSparklineOffline
+		}
+		render(w, label+" "+metric, bp)
 		return
 	}
 
@@ -105,12 +109,7 @@ func (s *Server) handleBadge(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Check if the resource is offline so we can force red on all badges
-	isOffline := false
-	if badgeType != "status" {
-		if sm, _ := s.store.QueryLatest(source, name, "status"); sm != nil && int(sm.Value) == 0 {
-			isOffline = true
-		}
-	}
+	isOffline := badgeType != "status" && s.isOffline(source, name)
 
 	switch badgeType {
 	case "status":
@@ -162,6 +161,11 @@ func (s *Server) handleBadge(w http.ResponseWriter, r *http.Request) {
 			badge.RenderMetric(w, label, m.Value, "uptime")
 		}
 	}
+}
+
+func (s *Server) isOffline(source, name string) bool {
+	m, _ := s.store.QueryLatest(source, name, "status")
+	return m != nil && int(m.Value) == 0
 }
 
 func (s *Server) handleMasterBadge(w http.ResponseWriter, r *http.Request) {

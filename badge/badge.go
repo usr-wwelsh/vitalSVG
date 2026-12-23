@@ -47,7 +47,8 @@ type SparklineData struct {
 	Points     string // SVG polyline points for the line
 	AreaPoints string // SVG polyline points for the filled area
 	MidX       int
-	MidY       int
+	LabelWidth int
+	LabelX     int
 }
 
 // DataPoint is a single value in a time series.
@@ -169,18 +170,27 @@ func renderMetricWithColor(w io.Writer, label string, value float64, unit string
 
 // RenderSparkline writes a sparkline badge SVG to w.
 func RenderSparkline(w io.Writer, label string, points []DataPoint) error {
-	width := 120
-	height := 30
-	chartTop := 14.0    // leave room for label text
-	chartBottom := 28.0 // small bottom padding
+	return renderSparkline(w, label, points, "")
+}
+
+// RenderSparklineOffline writes a red sparkline badge to indicate offline.
+func RenderSparklineOffline(w io.Writer, label string, points []DataPoint) error {
+	return renderSparkline(w, label, points, ColorRed)
+}
+
+func renderSparkline(w io.Writer, label string, points []DataPoint, forceColor string) error {
+	const chartW = 80
+	labelW := estimateTextWidth(label) + 10
+	chartTop, chartBottom := 3.0, 17.0
 
 	data := SparklineData{
-		Label:  label,
-		Color:  ColorGreen,
-		Width:  width,
-		Height: height,
-		MidX:   width / 2,
-		MidY:   height/2 + 4,
+		Label:      label,
+		Color:      ColorGreen,
+		Width:      labelW + chartW,
+		Height:     20,
+		MidX:       labelW + chartW/2,
+		LabelWidth: labelW,
+		LabelX:     labelW * 5,
 	}
 
 	if len(points) >= 2 {
@@ -206,8 +216,8 @@ func RenderSparkline(w io.Writer, label string, points []DataPoint) error {
 			valRange = 1 // avoid division by zero, draws flat line at midpoint
 		}
 
-		chartLeft := 4.0
-		chartRight := float64(width) - 4.0
+		chartLeft := float64(labelW) + 4
+		chartRight := float64(data.Width) - 4
 		chartWidth := chartRight - chartLeft
 		chartHeight := chartBottom - chartTop
 
@@ -226,6 +236,10 @@ func RenderSparkline(w io.Writer, label string, points []DataPoint) error {
 
 		data.Points = strings.Join(linePts, " ")
 		data.AreaPoints = strings.Join(areaPts, " ")
+	}
+
+	if forceColor != "" {
+		data.Color = forceColor
 	}
 
 	return templates.ExecuteTemplate(w, "sparkline.svg.tmpl", data)
@@ -346,8 +360,10 @@ const (
 	masterRowH    = 28
 	masterHeaderH = 48 // 28px title + 20px column headers
 	masterPadBot  = 6
-	masterChartW  = 80.0
+	masterChartW  = 70.0
 	masterChartH  = 14.0
+	masterCPUX    = 302.0
+	masterRAMX    = 462.0
 )
 
 // buildMiniSparkline generates SVG polyline points for a mini inline sparkline.
@@ -523,8 +539,8 @@ func layoutRows(rows []MasterRow) (int, []MasterRow) {
 			alt++
 			r.Last = lastOfGroup(i)
 			chartY := float64(y) + 7
-			r.CPUPoints, r.CPUArea = buildMiniSparkline(r.CPUSeries, 296, chartY, masterChartW, masterChartH)
-			r.RAMPoints, r.RAMArea = buildMiniSparkline(r.RAMSeries, 452, chartY, masterChartW, masterChartH)
+			r.CPUPoints, r.CPUArea = buildMiniSparkline(r.CPUSeries, masterCPUX, chartY, masterChartW, masterChartH)
+			r.RAMPoints, r.RAMArea = buildMiniSparkline(r.RAMSeries, masterRAMX, chartY, masterChartW, masterChartH)
 		}
 		y += r.H
 	}

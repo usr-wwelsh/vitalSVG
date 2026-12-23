@@ -7,6 +7,8 @@
 
 Live SVG badges for your infrastructure. Like github-readme-stats, but for your actual servers.
 
+![Master overview badge](docs/master.svg)
+
 ```markdown
 ![plex status](https://your-host/badge/docker/plex/status.svg)
 ![plex cpu](https://your-host/badge/docker/plex/cpu.svg)
