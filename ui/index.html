@@ -84,11 +84,6 @@
       border-radius: 8px;
       padding: 1rem 1.25rem;
       margin-bottom: 0.75rem;
-      transition: border-color 0.15s;
-    }
-
-    .resource-card:hover {
-      border-color: #58a6ff;
     }
 
     .resource-header {
@@ -113,7 +108,6 @@
     }
 
     .badges-row img { height: 20px; }
-    .badges-row img.sparkline { height: 30px; }
 
     .endpoints {
       display: none;
@@ -130,6 +124,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      justify-content: flex-end;
       padding: 0.35rem 0;
       font-size: 0.85rem;
     }
@@ -140,18 +135,8 @@
 
     .endpoint-label {
       color: #8b949e;
-      min-width: 70px;
+      margin-right: auto;
       font-weight: 500;
-    }
-
-    .endpoint-url {
-      font-family: 'SFMono-Regular', Consolas, monospace;
-      color: #58a6ff;
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 0.8rem;
     }
 
     .copy-btn {
@@ -181,37 +166,6 @@
     }
 
     .toggle-btn:hover { color: #c9d1d9; border-color: #58a6ff; }
-
-    .copy-section {
-      margin-top: 0.5rem;
-      padding-top: 0.5rem;
-      border-top: 1px solid #21262d;
-    }
-
-    .copy-section h4 {
-      color: #8b949e;
-      font-size: 0.75rem;
-      font-weight: 500;
-      margin-bottom: 0.35rem;
-    }
-
-    .markdown-snippet {
-      font-family: 'SFMono-Regular', Consolas, monospace;
-      font-size: 0.75rem;
-      color: #7ee787;
-      background: #161b22;
-      padding: 0.5rem;
-      border-radius: 4px;
-      white-space: pre-wrap;
-      word-break: break-all;
-      position: relative;
-    }
-
-    .markdown-snippet .copy-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-    }
 
     .refresh-bar {
       display: flex;
@@ -317,21 +271,6 @@
     .built-with:hover {
       border-color: #58a6ff;
       color: #c9d1d9;
-      transform: translateY(-1px);
-    }
-
-    .built-with .pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #58a6ff, #3fb950);
-      box-shadow: 0 0 8px rgba(63, 185, 80, 0.6);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.6; transform: scale(1.2); }
     }
 
     .built-with strong {
@@ -360,14 +299,16 @@
 
   <div class="refresh-bar">
     <span id="status">Loading...</span>
-    <button class="refresh-btn" onclick="refresh()">Refresh</button>
+    <div class="theme-controls">
+      <select class="theme-select" onchange="updateMaster(this)" title="Overview theme" aria-label="Overview theme"></select>
+      <button class="refresh-btn" onclick="refresh()">Refresh</button>
+    </div>
   </div>
 
   <div id="content"></div>
 
   <footer>
     <a class="built-with" href="https://git.wwel.sh/vitalsvg" target="_blank" rel="noopener">
-      <span class="pulse"></span>
       Built with <strong>vitalSVG</strong>
     </a>
   </footer>
@@ -411,12 +352,11 @@
       loadResources();
     }
 
-    function themeSelect() {
-      const opts = THEMES.map((t, i) => {
+    function fillThemeSelect() {
+      document.querySelector('.theme-select').innerHTML = THEMES.map((t, i) => {
         const val = i === 0 ? '' : t;
         return `<option value="${val}"${val === selectedTheme ? ' selected' : ''}>${t}</option>`;
       }).join('');
-      return `<select class="theme-select" onchange="updateMaster(this)" title="Theme">${opts}</select>`;
     }
 
     function updateMaster(sel) {
@@ -424,7 +364,6 @@
       localStorage.setItem('vitalsvg-theme', selectedTheme);
       document.querySelectorAll('.master-badge-section').forEach(section => {
         section.querySelector('img').src = themedUrl(section.dataset.base);
-        section.querySelector('.theme-select').value = selectedTheme;
       });
     }
 
@@ -448,10 +387,9 @@
         if (resp.status === 429) {
           contentEl.innerHTML = `
             <div class="empty">
-              <p style="font-size:2.5rem;margin-bottom:0.5rem;">🐌</p>
-              <p>Slow down, buddy — too many requests.</p>
-              <p>Catch your breath and try again in a few seconds.</p>
+              <p>Rate limited. Retrying shortly.</p>
             </div>`;
+          setTimeout(loadResources, 5000);
           statusEl.textContent = 'Rate limited';
           return;
         }
@@ -482,7 +420,6 @@
               <div class="badge-header">
                 <h3>All Resources</h3>
                 <div class="theme-controls">
-                  ${themeSelect()}
                   <button class="copy-btn" onclick="copyMaster(this, 'url')">Copy URL</button>
                   <button class="copy-btn" onclick="copyMaster(this, 'md')">Copy MD</button>
                 </div>
@@ -499,7 +436,6 @@
                 <div class="badge-header">
                   <h3>Overview</h3>
                   <div class="theme-controls">
-                    ${themeSelect()}
                     <button class="copy-btn" onclick="copyMaster(this, 'url')">Copy URL</button>
                     <button class="copy-btn" onclick="copyMaster(this, 'md')">Copy MD</button>
                   </div>
@@ -513,7 +449,7 @@
               <div class="resource-card">
                 <div class="resource-header">
                   <span class="resource-name">${esc(name)}</span>
-                  <button class="toggle-btn" onclick="toggleEndpoints('${id}')">Copy URLs</button>
+                  <button class="toggle-btn" onclick="toggleEndpoints('${id}')">Embed</button>
                 </div>
                 <div class="badges-row">`;
 
@@ -526,42 +462,24 @@
                 </div>
                 <div class="endpoints" id="ep-${id}">`;
 
-            // Individual badge URLs
-            for (const t of BADGE_TYPES) {
-              const url = `${BASE}/badge/${source}/${name}/${t}.svg`;
-              const md = `[![${name} ${t}](${url})](${REPO})`;
+            const badges = [
+              ...BADGE_TYPES.map(t => [t, `${name} ${t}`, `${BASE}/badge/${source}/${name}/${t}.svg`]),
+              ...['cpu', 'ram'].map(m => [`${m} trend`, `${name} ${m} trend`, `${BASE}/badge/${source}/${name}/sparkline.svg?metric=${m}`]),
+            ].map(([label, alt, url]) => ({ label, url, md: `[![${alt}](${url})](${REPO})` }));
+
+            for (const b of badges) {
               html += `
                   <div class="endpoint-row">
-                    <span class="endpoint-label">${t}</span>
-                    <span class="endpoint-url">${esc(url)}</span>
-                    <button class="copy-btn" data-copy="${esc(url)}">Copy URL</button>
-                    <button class="copy-btn" data-copy="${esc(md)}">Copy MD</button>
+                    <span class="endpoint-label">${b.label}</span>
+                    <button class="copy-btn" title="${esc(b.url)}" data-copy="${esc(b.url)}">URL</button>
+                    <button class="copy-btn" data-copy="${esc(b.md)}">MD</button>
                   </div>`;
             }
-
-            // Sparkline URLs
-            for (const metric of ['cpu', 'ram']) {
-              const url = `${BASE}/badge/${source}/${name}/sparkline.svg?metric=${metric}`;
-              const md = `[![${name} ${metric} trend](${url})](${REPO})`;
-              html += `
-                  <div class="endpoint-row">
-                    <span class="endpoint-label">${metric} trend</span>
-                    <span class="endpoint-url">${esc(url)}</span>
-                    <button class="copy-btn" data-copy="${esc(url)}">Copy URL</button>
-                    <button class="copy-btn" data-copy="${esc(md)}">Copy MD</button>
-                  </div>`;
-            }
-
-            // Full markdown snippet
-            const mdLines = BADGE_TYPES.map(t =>
-              `[![${name} ${t}](${BASE}/badge/${source}/${name}/${t}.svg)](${REPO})`
-            ).join(' ');
-            const mdAll = mdLines + `\n[![${name} cpu trend](${BASE}/badge/${source}/${name}/sparkline.svg?metric=cpu)](${REPO}) [![${name} ram trend](${BASE}/badge/${source}/${name}/sparkline.svg?metric=ram)](${REPO})`;
 
             html += `
-                  <div class="copy-section">
-                    <h4>All badges (Markdown)</h4>
-                    <div class="markdown-snippet" id="md-${id}">${esc(mdAll)}<button class="copy-btn" data-copy="${esc(mdAll)}">Copy</button></div>
+                  <div class="endpoint-row">
+                    <span class="endpoint-label">all badges</span>
+                    <button class="copy-btn" data-copy="${esc(badges.map(b => b.md).join(' '))}">MD</button>
                   </div>
                 </div>
               </div>`;
@@ -614,6 +532,7 @@
       if (btn) copyText(btn, btn.dataset.copy);
     });
 
+    fillThemeSelect();
     loadResources();
     // Auto-refresh every 60s
     setInterval(loadResources, 60000);
