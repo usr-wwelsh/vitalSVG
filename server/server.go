@@ -195,35 +195,7 @@ func (s *Server) handleMasterBadge(w http.ResponseWriter, r *http.Request) {
 
 	var rows []badge.MasterRow
 	for _, res := range resources {
-		// Latest metrics
-		statusVal := 0
-		if m, _ := s.store.QueryLatest(res.Source, res.Name, "status"); m != nil {
-			statusVal = int(m.Value)
-		}
-		var cpuPct, ramPct, ramUsed, ramLimit, uptime float64
-		if m, _ := s.store.QueryLatest(res.Source, res.Name, "cpu"); m != nil {
-			cpuPct = m.Value
-		}
-		if m, _ := s.store.QueryLatest(res.Source, res.Name, "ram"); m != nil {
-			ramPct = m.Value
-		}
-		if m, _ := s.store.QueryLatest(res.Source, res.Name, "ram_used"); m != nil {
-			ramUsed = m.Value
-		}
-		if m, _ := s.store.QueryLatest(res.Source, res.Name, "ram_limit"); m != nil {
-			ramLimit = m.Value
-		}
-		if m, _ := s.store.QueryLatest(res.Source, res.Name, "uptime"); m != nil {
-			uptime = m.Value
-		}
-
-		// For offline resources, show downtime instead of uptime
-		if statusVal == 0 {
-			if lastOn, _ := s.store.QueryLastOnline(res.Source, res.Name); lastOn > 0 {
-				uptime = float64(time.Now().Unix() - lastOn)
-			}
-		}
-
+		v := s.vitals(res)
 		key := res.Source + "/" + res.Name
 		var cpuPoints, ramPoints []badge.DataPoint
 		for _, m := range cpuSeriesAll[key] {
@@ -232,7 +204,7 @@ func (s *Server) handleMasterBadge(w http.ResponseWriter, r *http.Request) {
 		for _, m := range ramSeriesAll[key] {
 			ramPoints = append(ramPoints, badge.DataPoint{Value: m.Value, Time: m.Ts})
 		}
-		row := badge.NewMasterRow(res.Name, statusVal, uptime, cpuPct, ramPct, ramUsed, ramLimit, cpuPoints, ramPoints)
+		row := badge.NewMasterRow(res.Name, v.status, v.uptimeSecs, v.cpu, v.ram, v.ramUsed, v.ramLimit, cpuPoints, ramPoints)
 		row.Source = res.Source
 
 		rows = append(rows, row)
@@ -264,8 +236,37 @@ func (s *Server) handleListResources(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	cpu, err := s.store.QuerySeriesAll("cpu")
+	if err != nil {
+		slog.Error("query cpu series", "err", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	ram, err := s.store.QuerySeriesAll("ram")
+	if err != nil {
+		slog.Error("query ram series", "err", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	views := make([]resourceView, 0, len(resources))
+	for _, res := range resources {
+		v := s.vitals(res)
+		key := res.Source + "/" + res.Name
+		views = append(views, resourceView{
+			Source:   res.Source,
+			Name:     res.Name,
+			Status:   statusName(v.status),
+			CPU:      v.cpu,
+			RAM:      v.ram,
+			Uptime:   v.uptimeSecs,
+			CPUTrend: downsample(cpu[key]),
+			RAMTrend: downsample(ram[key]),
+		})
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resources)
+	json.NewEncoder(w).Encode(views)
 }
 
 // ContainerStatus is the JSON response for /api/containers, designed for Waybar scripts.

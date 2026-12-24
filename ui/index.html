@@ -10,272 +10,107 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 0.875rem;
       background: #0d1117;
       color: #c9d1d9;
-      padding: 2rem;
+      padding: 2rem 1rem;
       max-width: 960px;
       margin: 0 auto;
     }
 
     header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.75rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
       padding-bottom: 1rem;
       border-bottom: 1px solid #21262d;
     }
 
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #f0f6fc;
-    }
+    h1 { font-size: 1.25rem; color: #f0f6fc; }
+    h2 { font-size: 0.875rem; color: #f0f6fc; }
+    .logo { width: 28px; height: 28px; flex: none; }
+    #status { margin-left: auto; color: #8b949e; }
+    .muted { color: #8b949e; font-size: 0.75rem; }
 
-    header .subtitle {
-      color: #8b949e;
-      font-size: 0.85rem;
-    }
+    .online { color: #3fb950; }
+    .degraded { color: #d29922; }
+    .offline { color: #f85149; }
+    .unknown { color: #8b949e; }
 
-    .logo {
-      width: 32px;
-      height: 32px;
-      flex: none;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 3rem;
-      color: #8b949e;
-    }
-
-    .empty p { margin: 0.5rem 0; }
-
-    .source-group {
-      margin-bottom: 2rem;
-    }
-
-    .source-group h2 {
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #8b949e;
-      margin-bottom: 0.75rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .source-group h2 .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #8b949e;
-    }
-
-    .source-group h2 .dot-podman,
-    .source-group h2 .dot-docker { background: #58a6ff; }
-    .source-group h2 .dot-proxmox { background: #a371f7; }
-
-    .resource-card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .resource-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.75rem;
-    }
-
-    .resource-name {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #f0f6fc;
-    }
-
-    .badges-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 0.75rem;
-    }
-
-    .badges-row img { height: 20px; }
-
-    .endpoints {
-      display: none;
-      background: #0d1117;
+    button, select {
+      background: #21262d;
       border: 1px solid #30363d;
       border-radius: 6px;
-      padding: 0.75rem;
-      margin-top: 0.5rem;
-    }
-
-    .endpoints.open { display: block; }
-
-    .endpoint-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      justify-content: flex-end;
-      padding: 0.35rem 0;
-      font-size: 0.85rem;
-    }
-
-    .endpoint-row:not(:last-child) {
-      border-bottom: 1px solid #21262d;
-    }
-
-    .endpoint-label {
-      color: #8b949e;
-      margin-right: auto;
-      font-weight: 500;
-    }
-
-    .copy-btn {
-      background: #21262d;
-      border: 1px solid #30363d;
       color: #c9d1d9;
-      padding: 2px 8px;
-      border-radius: 4px;
-      cursor: pointer;
+      font: inherit;
       font-size: 0.75rem;
-      white-space: nowrap;
-      transition: background 0.15s;
-    }
-
-    .copy-btn:hover { background: #30363d; }
-    .copy-btn.copied { background: #238636; border-color: #2ea043; color: #fff; }
-
-    .toggle-btn {
-      background: none;
-      border: 1px solid #30363d;
-      color: #8b949e;
       padding: 4px 10px;
-      border-radius: 4px;
       cursor: pointer;
-      font-size: 0.75rem;
-      transition: all 0.15s;
+      white-space: nowrap;
     }
 
-    .toggle-btn:hover { color: #c9d1d9; border-color: #58a6ff; }
+    button:hover, select:hover { border-color: #58a6ff; }
+    button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    button.copied { background: #238636; border-color: #2ea043; color: #fff; }
 
-    .refresh-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-      color: #8b949e;
-      font-size: 0.8rem;
-    }
-
-    .refresh-btn {
-      background: #21262d;
-      border: 1px solid #30363d;
-      color: #c9d1d9;
-      padding: 4px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.8rem;
-    }
-
-    .refresh-btn:hover { background: #30363d; }
-    .refresh-btn:disabled { opacity: 0.5; cursor: default; }
-
-    .master-badge-section {
-      margin-bottom: 1rem;
-      padding: 1rem 1.25rem;
+    section {
       background: #161b22;
       border: 1px solid #30363d;
       border-radius: 8px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
     }
 
-    .master-badge-section .badge-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.75rem;
-    }
+    .section-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
+    .section-head button { margin-left: auto; }
 
-    .master-badge-section .badge-header h3 {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #f0f6fc;
-    }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+    th, td { padding: 6px 8px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    th { font-size: 0.75rem; font-weight: 500; color: #8b949e; border-top: 1px solid #30363d; }
+    td { border-top: 1px solid #21262d; }
+    th:first-child, td:first-child { padding-left: 1rem; }
+    th:last-child, td:last-child { padding-right: 1rem; width: 90px; text-align: right; }
+    td:first-child { font-weight: 600; color: #f0f6fc; }
+    .col-status { width: 100px; }
+    .col-num { width: 70px; text-align: right; }
+    .col-trend { width: 88px; }
+    .col-uptime { width: 120px; text-align: right; }
+    .col-trend svg { display: block; }
 
-    .master-badge-section img {
-      max-width: 100%;
-      border-radius: 4px;
-    }
+    .empty { text-align: center; padding: 3rem 0; color: #8b949e; }
 
-    .theme-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .theme-select {
-      background: #21262d;
-      border: 1px solid #30363d;
-      color: #c9d1d9;
-      padding: 3px 8px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.75rem;
-    }
-
-    .theme-select:hover { border-color: #58a6ff; }
-
-    .theme-hint {
-      margin-top: 0.5rem;
-      color: #8b949e;
-      font-size: 0.75rem;
-    }
-
-    .theme-hint code {
-      font-family: 'SFMono-Regular', Consolas, monospace;
-      color: #7ee787;
-      background: #0d1117;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-
-    footer {
-      margin-top: 3rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid #21262d;
-      text-align: center;
-    }
-
-    .built-with {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem 1rem;
+    dialog {
+      margin: auto;
+      width: min(600px, calc(100vw - 2rem));
+      max-height: calc(100vh - 2rem);
       background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 999px;
-      color: #8b949e;
-      text-decoration: none;
-      font-size: 0.8rem;
-      transition: all 0.2s;
-    }
-
-    .built-with:hover {
-      border-color: #58a6ff;
       color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 1rem;
     }
 
-    .built-with strong {
-      color: #f0f6fc;
-      font-weight: 600;
+    dialog::backdrop { background: rgba(1, 4, 9, 0.7); }
+    .dialog-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .dialog-head h2 { margin-right: auto; }
+    dialog img { max-width: 100%; }
+    .embed-row { display: flex; align-items: center; gap: 0.5rem; padding: 6px 0; border-top: 1px solid #21262d; }
+    .embed-row .preview { margin-right: auto; min-width: 0; }
+    .embed-row img { display: block; }
+    .hint { margin-top: 0.75rem; }
+    code { color: #7ee787; background: #0d1117; padding: 1px 5px; border-radius: 4px; }
+
+    footer { margin-top: 2rem; text-align: center; font-size: 0.75rem; }
+    footer a { color: #8b949e; text-decoration: none; }
+    footer a:hover { color: #c9d1d9; }
+
+    @media (max-width: 700px) {
+      .col-trend, .col-uptime { display: none; }
+      .col-status { width: 90px; }
+      .col-num { width: 60px; }
     }
   </style>
 </head>
@@ -291,26 +126,25 @@
       <circle cx="16" cy="16" r="12" fill="none" stroke="#58a6ff" stroke-width="2.5" mask="url(#logo-cut)"/>
       <path d="M1 16h7l3 5 4-11 3 6h13" fill="none" stroke="#3fb950" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div>
-      <h1>VitalSVG</h1>
-      <div class="subtitle">Live infrastructure badges for your README</div>
-    </div>
+    <h1>VitalSVG</h1>
+    <span id="status" role="status">Loading…</span>
+    <button id="overview" data-overview="" hidden>Embed overview</button>
+    <button id="refresh">Refresh</button>
   </header>
 
-  <div class="refresh-bar">
-    <span id="status">Loading...</span>
-    <div class="theme-controls">
-      <select class="theme-select" onchange="updateMaster(this)" title="Overview theme" aria-label="Overview theme"></select>
-      <button class="refresh-btn" onclick="refresh()">Refresh</button>
-    </div>
-  </div>
+  <main id="content"></main>
 
-  <div id="content"></div>
+  <dialog id="embed" aria-labelledby="embed-title">
+    <div class="dialog-head">
+      <h2 id="embed-title"></h2>
+      <select id="theme" aria-label="Overview theme" hidden></select>
+      <form method="dialog"><button>Close</button></form>
+    </div>
+    <div id="embed-body"></div>
+  </dialog>
 
   <footer>
-    <a class="built-with" href="https://git.wwel.sh/vitalsvg" target="_blank" rel="noopener">
-      Built with <strong>vitalSVG</strong>
-    </a>
+    <a href="https://git.wwel.sh/vitalsvg" target="_blank" rel="noopener">Built with vitalSVG</a>
   </footer>
 
   <script>
@@ -318,223 +152,189 @@
     const REPO = 'https://github.com/usr-wwelsh/vitalSVG';
     const BADGE_TYPES = ['status', 'cpu', 'ram', 'uptime'];
     const THEMES = ['dark', 'light', 'dracula', 'nord', 'solarized', 'rosepine'];
-
-    // '' means the default (dark) theme — no query param needed. Persisted so the
-    // selection survives the 60s auto-refresh that rebuilds the DOM.
-    let selectedTheme = localStorage.getItem('vitalsvg-theme') || '';
-    if (selectedTheme && !THEMES.includes(selectedTheme)) selectedTheme = '';
-
-    function themedUrl(base) {
-      return selectedTheme ? `${base}?theme=${selectedTheme}` : base;
-    }
-
-    // Manual refresh bumps this nonce so badge images bypass the 30s server
-    // cache; the periodic auto-refresh reuses it (cache expiry handles liveness).
-    let cacheBust = '';
-    function bust(url) {
-      return cacheBust ? url + (url.includes('?') ? '&' : '?') + '_=' + cacheBust : url;
-    }
-
-    // Client-side debounce: a human can't out-click the 2s cooldown, so the
-    // server limiter only ever fires for scripted hammering.
-    let refreshCooldown = false;
-    function refresh() {
-      if (refreshCooldown) return;
-      refreshCooldown = true;
-      const btn = document.querySelector('.refresh-btn');
-      if (btn) btn.disabled = true;
-      setTimeout(() => {
-        refreshCooldown = false;
-        if (btn) btn.disabled = false;
-      }, 2000);
-      cacheBust = Date.now();
-      document.getElementById('status').textContent = 'Refreshing…';
-      loadResources();
-    }
-
-    function fillThemeSelect() {
-      document.querySelector('.theme-select').innerHTML = THEMES.map((t, i) => {
-        const val = i === 0 ? '' : t;
-        return `<option value="${val}"${val === selectedTheme ? ' selected' : ''}>${t}</option>`;
-      }).join('');
-    }
-
-    function updateMaster(sel) {
-      selectedTheme = sel.value;
-      localStorage.setItem('vitalsvg-theme', selectedTheme);
-      document.querySelectorAll('.master-badge-section').forEach(section => {
-        section.querySelector('img').src = themedUrl(section.dataset.base);
-      });
-    }
-
-    function copyMaster(btn, kind) {
-      const section = btn.closest('.master-badge-section');
-      const url = themedUrl(section.dataset.base);
-      const label = section.dataset.label;
-      copyText(btn, kind === 'md' ? `[![${label}](${url})](${REPO})` : url);
-    }
-
-    const SOURCE_LABELS = { podman: 'podman', docker: 'docker', proxmox: 'lxc' };
+    const SOURCE_LABELS = { podman: 'Podman', docker: 'Docker', proxmox: 'Proxmox LXC' };
     const SOURCE_ORDER = ['podman', 'docker', 'proxmox'];
+
+    const $ = (id) => document.getElementById(id);
     const sourceRank = (s) => { const i = SOURCE_ORDER.indexOf(s); return i < 0 ? SOURCE_ORDER.length : i; };
 
-    async function loadResources() {
-      const statusEl = document.getElementById('status');
-      const contentEl = document.getElementById('content');
+    let theme = localStorage.getItem('vitalsvg-theme');
+    if (!THEMES.includes(theme)) theme = THEMES[0];
 
-      try {
-        const resp = await fetch(`${BASE}/api/resources`);
-        if (resp.status === 429) {
-          contentEl.innerHTML = `
-            <div class="empty">
-              <p>Rate limited. Retrying shortly.</p>
-            </div>`;
-          setTimeout(loadResources, 5000);
-          statusEl.textContent = 'Rate limited';
-          return;
-        }
-        const resources = await resp.json();
-
-        if (!resources || resources.length === 0) {
-          contentEl.innerHTML = `
-            <div class="empty">
-              <p>No resources found yet.</p>
-              <p>Make sure Docker is running or Proxmox is configured, then wait for the first poll cycle (30s).</p>
-            </div>`;
-          statusEl.textContent = 'No resources found';
-          return;
-        }
-
-        // Group by source
-        const groups = {};
-        for (const r of resources) {
-          if (!groups[r.Source]) groups[r.Source] = [];
-          groups[r.Source].push(r.Name);
-        }
-
-        let html = '';
-        const sourceKeys = Object.keys(groups);
-        if (sourceKeys.length > 1) {
-          html += `
-            <div class="master-badge-section" style="margin-bottom: 1.5rem;" data-base="${BASE}/badge/master.svg" data-label="overview">
-              <div class="badge-header">
-                <h3>All Resources</h3>
-                <div class="theme-controls">
-                  <button class="copy-btn" onclick="copyMaster(this, 'url')">Copy URL</button>
-                  <button class="copy-btn" onclick="copyMaster(this, 'md')">Copy MD</button>
-                </div>
-              </div>
-              <img src="${bust(themedUrl(`${BASE}/badge/master.svg`))}" alt="master overview">
-              <div class="theme-hint">Pick a theme, or add custom colors: <code>?bg=0d1117&amp;text=c9d1d9</code> — see the README.</div>
-            </div>`;
-        }
-        for (const [source, names] of Object.entries(groups).sort(([a], [b]) => sourceRank(a) - sourceRank(b) || a.localeCompare(b))) {
-          html += `
-            <div class="source-group">
-              <h2><span class="dot dot-${esc(source)}"></span>${esc(SOURCE_LABELS[source] || source)}</h2>
-              <div class="master-badge-section" data-base="${esc(`${BASE}/badge/${source}/master.svg`)}" data-label="${esc(`${source} overview`)}">
-                <div class="badge-header">
-                  <h3>Overview</h3>
-                  <div class="theme-controls">
-                    <button class="copy-btn" onclick="copyMaster(this, 'url')">Copy URL</button>
-                    <button class="copy-btn" onclick="copyMaster(this, 'md')">Copy MD</button>
-                  </div>
-                </div>
-                <img src="${esc(bust(themedUrl(`${BASE}/badge/${source}/master.svg`)))}" alt="${esc(`${source} master overview`)}">
-              </div>`;
-
-          for (const name of names) {
-            const id = `${source}-${name}`.replace(/[^a-zA-Z0-9-]/g, '_');
-            html += `
-              <div class="resource-card">
-                <div class="resource-header">
-                  <span class="resource-name">${esc(name)}</span>
-                  <button class="toggle-btn" onclick="toggleEndpoints('${id}')">Embed</button>
-                </div>
-                <div class="badges-row">`;
-
-            for (const t of BADGE_TYPES) {
-              html += `<img src="${esc(bust(`${BASE}/badge/${source}/${name}/${t}.svg`))}" alt="${esc(name)} ${t}">`;
-            }
-            html += `
-                  <img class="sparkline" src="${esc(bust(`${BASE}/badge/${source}/${name}/sparkline.svg?metric=cpu`))}" alt="${esc(name)} cpu trend">
-                  <img class="sparkline" src="${esc(bust(`${BASE}/badge/${source}/${name}/sparkline.svg?metric=ram`))}" alt="${esc(name)} ram trend">
-                </div>
-                <div class="endpoints" id="ep-${id}">`;
-
-            const badges = [
-              ...BADGE_TYPES.map(t => [t, `${name} ${t}`, `${BASE}/badge/${source}/${name}/${t}.svg`]),
-              ...['cpu', 'ram'].map(m => [`${m} trend`, `${name} ${m} trend`, `${BASE}/badge/${source}/${name}/sparkline.svg?metric=${m}`]),
-            ].map(([label, alt, url]) => ({ label, url, md: `[![${alt}](${url})](${REPO})` }));
-
-            for (const b of badges) {
-              html += `
-                  <div class="endpoint-row">
-                    <span class="endpoint-label">${b.label}</span>
-                    <button class="copy-btn" title="${esc(b.url)}" data-copy="${esc(b.url)}">URL</button>
-                    <button class="copy-btn" data-copy="${esc(b.md)}">MD</button>
-                  </div>`;
-            }
-
-            html += `
-                  <div class="endpoint-row">
-                    <span class="endpoint-label">all badges</span>
-                    <button class="copy-btn" data-copy="${esc(badges.map(b => b.md).join(' '))}">MD</button>
-                  </div>
-                </div>
-              </div>`;
-          }
-
-          html += '</div>';
-        }
-
-        contentEl.innerHTML = html;
-        const total = resources.length;
-        statusEl.textContent = `${total} resource${total === 1 ? '' : 's'} discovered`;
-
-      } catch (err) {
-        contentEl.innerHTML = `
-          <div class="empty">
-            <p>Failed to connect to VitalSVG API.</p>
-            <p>Make sure the server is running.</p>
-          </div>`;
-        statusEl.textContent = 'Connection error';
-      }
-    }
-
-    function toggleEndpoints(id) {
-      const el = document.getElementById('ep-' + id);
-      el.classList.toggle('open');
-    }
-
-    function copyText(btn, text) {
-      navigator.clipboard.writeText(text).then(() => {
-        const orig = btn.textContent;
-        btn.textContent = 'Copied!';
-        btn.classList.add('copied');
-        setTimeout(() => {
-          btn.textContent = orig;
-          btn.classList.remove('copied');
-        }, 1500);
-      });
-    }
-
-    // Escape for safe interpolation into HTML text and quoted attributes.
     function esc(s) {
       return String(s).replace(/[&<>"']/g, c =>
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    // Delegated copy handler: payloads live in data-copy attributes (pure data),
-    // never interpolated into executable code.
-    document.getElementById('content').addEventListener('click', e => {
-      const btn = e.target.closest('[data-copy]');
-      if (btn) copyText(btn, btn.dataset.copy);
+    function duration(seconds) {
+      const d = Math.floor(seconds / 86400);
+      const h = Math.floor(seconds % 86400 / 3600);
+      const m = Math.floor(seconds % 3600 / 60);
+      if (d > 0) return `${d}d ${h}h`;
+      if (h > 0) return `${h}h ${m}m`;
+      return `${m}m`;
+    }
+
+    function trend(points, offline) {
+      if (points.length < 2) return '';
+      const lo = Math.min(...points);
+      const span = Math.max(Math.max(...points) - lo, 5);
+      const line = points.map((v, i) =>
+        `${(i / (points.length - 1) * 70).toFixed(1)},${(16 - (v - lo) / span * 14).toFixed(1)}`).join(' ');
+      return `<svg width="70" height="18" aria-hidden="true"><polyline fill="none" stroke="${offline ? '#f85149' : '#3fb950'}" stroke-width="1.25" points="${line}"/></svg>`;
+    }
+
+    function row(r) {
+      const offline = r.Status === 'offline';
+      return `<tr>
+        <td title="${esc(r.Name)}">${esc(r.Name)}</td>
+        <td class="col-status ${esc(r.Status)}">● ${esc(r.Status)}</td>
+        <td class="col-num">${r.CPU.toFixed(1)}%</td>
+        <td class="col-trend">${trend(r.CPUTrend, offline)}</td>
+        <td class="col-num">${r.RAM.toFixed(1)}%</td>
+        <td class="col-trend">${trend(r.RAMTrend, offline)}</td>
+        <td class="col-uptime ${offline ? 'offline' : ''}">${duration(r.Uptime)}${offline ? ' down' : ''}</td>
+        <td><button data-source="${esc(r.Source)}" data-name="${esc(r.Name)}">Embed</button></td>
+      </tr>`;
+    }
+
+    function group(source, resources) {
+      const online = resources.filter(r => r.Status === 'online').length;
+      return `<section>
+        <div class="section-head">
+          <h2>${esc(SOURCE_LABELS[source] || source)}</h2>
+          <span class="muted">${online}/${resources.length} online</span>
+          <button data-overview="${esc(source)}">Embed overview</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Name</th><th class="col-status">Status</th>
+            <th class="col-num">CPU</th><th class="col-trend">24h</th>
+            <th class="col-num">RAM</th><th class="col-trend">24h</th>
+            <th class="col-uptime">Uptime</th><th aria-label="Actions"></th>
+          </tr></thead>
+          <tbody>${resources.map(row).join('')}</tbody>
+        </table>
+      </section>`;
+    }
+
+    function showMessage(status, message) {
+      $('status').textContent = status;
+      $('content').innerHTML = `<p class="empty">${message}</p>`;
+      $('overview').hidden = true;
+    }
+
+    async function loadResources() {
+      try {
+        const resp = await fetch(`${BASE}/api/resources`);
+        if (resp.status === 429) {
+          $('status').textContent = 'Rate limited, retrying shortly';
+          setTimeout(loadResources, 5000);
+          return;
+        }
+        if (!resp.ok) throw new Error(resp.status);
+        const resources = await resp.json();
+
+        if (resources.length === 0) {
+          showMessage('No resources', 'No resources found yet. Make sure Docker is running or Proxmox is configured, then wait for the first poll (30s).');
+          return;
+        }
+
+        const groups = {};
+        for (const r of resources) (groups[r.Source] ||= []).push(r);
+        const sources = Object.keys(groups).sort((a, b) => sourceRank(a) - sourceRank(b) || a.localeCompare(b));
+
+        const focused = document.activeElement.closest('#content button');
+        const focusKey = focused && JSON.stringify(focused.dataset);
+        $('content').innerHTML = sources.map(s => group(s, groups[s])).join('');
+        if (focusKey) [...$('content').querySelectorAll('button')].find(b => JSON.stringify(b.dataset) === focusKey)?.focus();
+
+        const online = resources.filter(r => r.Status === 'online').length;
+        $('status').innerHTML = `<span class="${online === resources.length ? 'online' : 'offline'}">●</span> ${online} of ${resources.length} online`;
+        $('overview').hidden = sources.length < 2;
+      } catch (err) {
+        showMessage('Connection error', 'Failed to reach the VitalSVG API. Make sure the server is running.');
+      }
+    }
+
+    function embedRow(label, alt, url, preview) {
+      const md = `[![${alt}](${url})](${REPO})`;
+      return `<div class="embed-row">
+        <div class="preview">${preview ? `<img src="${esc(url)}" alt="${esc(alt)}">` : esc(label)}</div>
+        <button data-copy="${esc(url)}">Copy URL</button>
+        <button data-copy="${esc(md)}">Copy MD</button>
+      </div>`;
+    }
+
+    function openResource(source, name) {
+      const path = `${BASE}/badge/${source}/${name}`;
+      const badges = [
+        ...BADGE_TYPES.map(t => [`${name} ${t}`, `${path}/${t}.svg`]),
+        ...['cpu', 'ram'].map(m => [`${name} ${m} trend`, `${path}/sparkline.svg?metric=${m}`]),
+      ];
+      const all = badges.map(([alt, url]) => `[![${alt}](${url})](${REPO})`).join(' ');
+      $('theme').hidden = true;
+      $('embed-title').textContent = name;
+      $('embed-body').innerHTML = badges.map(([alt, url]) => embedRow(alt, alt, url, true)).join('')
+        + `<div class="embed-row"><div class="preview">All badges</div><button data-copy="${esc(all)}">Copy MD</button></div>`;
+      $('embed').showModal();
+    }
+
+    let overviewSource = '';
+
+    function renderOverview() {
+      const path = overviewSource ? `${overviewSource}/master.svg` : 'master.svg';
+      const url = `${BASE}/badge/${path}${theme === THEMES[0] ? '' : `?theme=${theme}`}`;
+      const alt = overviewSource ? `${overviewSource} overview` : 'overview';
+      $('embed-body').innerHTML = `<img src="${esc(url)}" alt="${esc(alt)}">`
+        + embedRow('Overview badge', alt, url, false)
+        + '<p class="muted hint">Custom colors: <code>?bg=0d1117&amp;text=c9d1d9</code> (see the README).</p>';
+    }
+
+    function openOverview(source) {
+      overviewSource = source;
+      $('theme').hidden = false;
+      $('embed-title').textContent = source ? `${SOURCE_LABELS[source] || source} overview` : 'All resources';
+      renderOverview();
+      $('embed').showModal();
+    }
+
+    function copyText(btn, text) {
+      const label = btn.textContent;
+      const flash = (msg, ok) => {
+        btn.textContent = msg;
+        btn.classList.toggle('copied', ok);
+        setTimeout(() => { btn.textContent = label; btn.classList.remove('copied'); }, 1500);
+      };
+      Promise.resolve()
+        .then(() => navigator.clipboard.writeText(text))
+        .then(() => flash('Copied', true), () => flash('Copy failed', false));
+    }
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const { copy, name, source, overview } = btn.dataset;
+      if (copy !== undefined) copyText(btn, copy);
+      else if (name !== undefined) openResource(source, name);
+      else if (overview !== undefined) openOverview(overview);
     });
 
-    fillThemeSelect();
+    $('theme').innerHTML = THEMES.map(t => `<option${t === theme ? ' selected' : ''}>${t}</option>`).join('');
+    $('theme').addEventListener('change', e => {
+      theme = e.target.value;
+      localStorage.setItem('vitalsvg-theme', theme);
+      renderOverview();
+    });
+
+    $('refresh').addEventListener('click', () => {
+      $('refresh').disabled = true;
+      setTimeout(() => { $('refresh').disabled = false; }, 2000);
+      $('status').textContent = 'Refreshing…';
+      loadResources();
+    });
+
     loadResources();
-    // Auto-refresh every 60s
     setInterval(loadResources, 60000);
   </script>
 </body>
